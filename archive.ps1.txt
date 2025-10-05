@@ -1,0 +1,24 @@
+# archive.ps1
+$src = "logs"
+$dest = "backups"
+$timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
+$zipName = "logs_$timestamp.zip"
+$zipPath = Join-Path $dest $zipName
+
+# Make sure backup folder exists
+if (-not (Test-Path $dest)) {
+    New-Item -ItemType Directory -Path $dest | Out-Null
+}
+
+# Compress log files
+Compress-Archive -Path "$src\*" -DestinationPath $zipPath -Force
+Write-Host "✅ Logs compressed into: $zipPath"
+
+# Optional: clear old logs
+Remove-Item "$src\*" -Force
+Write-Host "🧹 Old logs cleared."
+
+# Git commit and push
+git add backups
+git commit -m "Auto backup $timestamp"
+git push
